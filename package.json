@@ -16,7 +16,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/simonbuehler/victron-edge-collector.git"
+    "url": "https://github.com/simonbuehler/nodered-victron-edge-collector.git"
   },
   "node-red": {
     "settings": {

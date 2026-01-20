@@ -168,7 +168,7 @@ sudo systemctl restart nodered
 1. Clone this repository on your PC:
 
    ```bash
-   git clone https://github.com/simonbuehler/victron-edge-collector.git
+   git clone https://github.com/simonbuehler/nodered-victron-edge-collector.git
    ```
 
 2. In Node-RED web interface:
