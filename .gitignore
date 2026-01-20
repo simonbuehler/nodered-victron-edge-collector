@@ -1,0 +1,29 @@
+# Node-RED credentials (contains secrets)
+flows_cred.json
+*_cred.json
+
+# Backup files
+*.backup
+.flows*.backup
+
+# Node modules (if any local npm packages)
+node_modules/
+
+# Environment files
+.env
+environment
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/

@@ -1,0 +1,33 @@
+{
+  "name": "victron-edge-collector",
+  "version": "1.0.0",
+  "description": "Node-RED based data collector for Victron SmartSolar MPPT with InfluxDB replication",
+  "keywords": [
+    "victron",
+    "mppt",
+    "ve.direct",
+    "influxdb",
+    "node-red",
+    "raspberry-pi",
+    "solar",
+    "monitoring"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/simonbuehler/victron-edge-collector.git"
+  },
+  "node-red": {
+    "settings": {
+      "flowFile": "flows.json"
+    }
+  },
+  "dependencies": {
+    "node-red-contrib-influxdb": "^0.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "node-red": ">=4.0.0"
+  }
+}

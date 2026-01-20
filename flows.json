@@ -1,0 +1,93 @@
+[
+  {
+    "id": "9c208751c7dd65a2",
+    "type": "tab",
+    "label": "Victron MPPT Data Collection",
+    "disabled": false,
+    "info": "",
+    "env": []
+  },
+  {
+    "id": "7e63d3ef5134850c",
+    "type": "influxdb",
+    "hostname": "127.0.0.1",
+    "port": "8086",
+    "protocol": "http",
+    "database": "database",
+    "name": "inconf",
+    "usetls": false,
+    "tls": "",
+    "influxdbVersion": "2.0",
+    "url": "http://localhost:8086",
+    "timeout": "10",
+    "rejectUnauthorized": false
+  },
+  {
+    "id": "9c69c2fafbfa3d82",
+    "type": "inject",
+    "z": "9c208751c7dd65a2",
+    "name": "Poll every 10s",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "10",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "1",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 170,
+    "y": 780,
+    "wires": [["27ee0c0937363c64"]]
+  },
+  {
+    "id": "27ee0c0937363c64",
+    "type": "victron-vedirect-usb",
+    "z": "9c208751c7dd65a2",
+    "name": "Read MPPT USB",
+    "port": "/dev/ttyUSB0",
+    "x": 360,
+    "y": 780,
+    "wires": [["2351280bcce9cf78"]]
+  },
+  {
+    "id": "2351280bcce9cf78",
+    "type": "function",
+    "z": "9c208751c7dd65a2",
+    "name": "victron to influx",
+    "func": "const hostName = \"Server1\";\nconst metricPrefix = \"ve_direct\";\nconst currentTimestamp = new Date();\n\n// Helper functions for data conversion\nfunction convertToLong(value) {\n    return value ? parseInt(value, 10) : 0;\n}\n\nfunction convertToInt(value) {\n    return value ? parseInt(value, 10) : 0;\n}\n\nfunction convertOnOff(value) {\n    return value === \"ON\" ? 1 : 0;\n}\n\nfunction addPoint(measurement, fields, tags) {\n    return {\n        measurement: `${metricPrefix}_${measurement}`,\n        fields: fields,\n        tags: Object.assign({ host: hostName }, tags),\n        timestamp: currentTimestamp\n    };\n}\n\n// Check if required fields are present\nif (!msg.payload || !msg.payload.V || !msg.payload.I || !msg.payload.PPV || !msg.payload.VPV || !msg.payload.IL || !msg.payload.LOAD || !msg.payload.H20 || !msg.payload.H21 || !msg.payload.CS || !msg.payload.ERR || !msg.payload.MPPT) {\n    return null;\n}\n\n// Calculations and conversions as used in the C# code\nconst batteryMillivolt = convertToLong(msg.payload.V.value);\nconst batteryMillicurrent = convertToLong(msg.payload.I.value);\nconst batteryMilliwattsCalculated = batteryMillivolt * batteryMillicurrent / 1000;\n\nconst panelMillivolt = convertToLong(msg.payload.VPV.value);\nconst panelPower = convertToLong(msg.payload.PPV.value);\nconst panelMillicurrentCalculated = panelPower / panelMillivolt * 1000 * 1000;\n\nconst loadMillicurrent = convertToLong(msg.payload.IL.value);\nconst loadMilliwattsCalculated = loadMillicurrent * batteryMillivolt  / 1000;\n\nconst todayYield = convertToLong(msg.payload.H20.value) * 10;\nconst todayPower = convertToLong(msg.payload.H21.value);\n\nconst victronCSStatus = convertToInt(msg.payload.CS.value);\nconst victronERRStatus = convertToInt(msg.payload.ERR.value);\nconst victronMPPTStatus = convertToInt(msg.payload.MPPT.value);\nconst loadStatus = convertOnOff(msg.payload.LOAD.value);\n\n// Create data points as in the C# code\nlet batteryData = addPoint(\"battery\", {\n    voltage: batteryMillivolt,\n    current: batteryMillicurrent,\n    power: batteryMilliwattsCalculated\n}, {});\n\nlet panelData = addPoint(\"panel\", {\n    voltage: panelMillivolt,\n    current: panelMillicurrentCalculated,\n    power: panelPower\n}, {});\n\nlet loadData = addPoint(\"load\", {\n    current: loadMillicurrent,\n    power: loadMilliwattsCalculated,\n    status: loadStatus\n}, {});\n\nlet todayData = addPoint(\"today\", {\n    yield: todayYield,\n    power: todayPower\n}, {});\n\nlet victronData = addPoint(\"victron\", {\n    CS_Status: victronCSStatus,\n    ERR_Status: victronERRStatus,\n    MPPT_Status: victronMPPTStatus\n}, {});\n\nmsg.payload = [batteryData, panelData, loadData, todayData, victronData];\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 580,
+    "y": 780,
+    "wires": [["502e0ee079220544"]]
+  },
+  {
+    "id": "502e0ee079220544",
+    "type": "influxdb batch",
+    "z": "9c208751c7dd65a2",
+    "influxdb": "7e63d3ef5134850c",
+    "precision": "",
+    "retentionPolicy": "",
+    "name": "batch influx",
+    "database": "database",
+    "precisionV18FluxV20": "ms",
+    "retentionPolicyV18Flux": "",
+    "org": "yourorganization",
+    "bucket": "victron",
+    "x": 830,
+    "y": 780,
+    "wires": []
+  }
+]
