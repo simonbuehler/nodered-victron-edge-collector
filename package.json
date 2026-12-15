@@ -24,7 +24,8 @@
     }
   },
   "dependencies": {
-    "node-red-contrib-influxdb": "^0.7.0"
+    "node-red-contrib-influxdb": "^0.7.0",
+    "node-red-contrib-victron-vedirect-usb": "~0.1.5"
   },
   "engines": {
     "node": ">=18.0.0",

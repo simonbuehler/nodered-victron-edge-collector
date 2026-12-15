@@ -16,7 +16,7 @@ This repository provides the **edge data collection** component. For the complet
 - Edge: Raspberry Pi + Node-RED + local InfluxDB (7 days)
 - VPS: InfluxDB (raw/5min/1hour buckets) + Grafana
 - Replication: Automatic HTTPS sync
-- Retention: 6 months raw, 2 years 5min, infinite 1hour
+- Retention: 1 year raw, 2 years 5min, infinite 1hour
 
 **Features:**
 
@@ -156,8 +156,7 @@ sudo systemctl restart nodered
 cd ~/.node-red
 
 # Install required nodes
-npm install node-red-contrib-influxdb
-npm install node-red-contrib-victron-vedirect-usb
+npm install node-red-contrib-influxdb@^0.7.0 node-red-contrib-victron-vedirect-usb@~0.1.5
 
 # Restart Node-RED
 sudo systemctl restart nodered
@@ -380,7 +379,7 @@ sudo journalctl -u influxdb -f | grep -i replication
 │                                         │
 │  ┌───────────────────────────────────┐  │
 │  │ InfluxDB 2.x (Long-term Storage)  │  │
-│  │  - victron (180 days, raw)        │  │
+│  │  - victron (365 days, raw)        │  │
 │  │  - victron_5m (730 days, 5min)    │  │
 │  │  - victron_1h (infinite, 1hour)   │  │
 │  │  - Downsample Tasks               │  │
@@ -389,7 +388,7 @@ sudo journalctl -u influxdb -f | grep -i replication
 │  ┌───────────────────────────────────┐  │
 │  │ Grafana Dashboard                 │  │
 │  │  - Dynamic bucket selection       │  │
-│  │  - Peak-preserving queries        │  │
+│  │  - Outages marked in the charts   │  │
 │  │  - 2+ years visualization         │  │
 │  └───────────────────────────────────┘  │
 └─────────────────────────────────────────┘
@@ -413,4 +412,4 @@ sudo journalctl -u influxdb -f | grep -i replication
 
 ## License
 
-MIT
+[MIT](LICENSE)
